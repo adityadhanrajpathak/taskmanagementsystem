@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TaskFlow — A premium task management application for organizing, tracking, and completing your tasks with elegance and efficiency.">
+    <meta name="theme-color" content="#0a0e27">
+    <title>TaskFlow — Smart Task Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- ═══════════════ FLOATING ORBS BACKGROUND ═══════════════ -->
+    <div class="floating-orbs" id="floating-orbs" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <!-- SVG Gradient Definitions (hidden) -->
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#667eea" />
+                <stop offset="100%" stop-color="#764ba2" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div id="app-container">
+        <!-- ═══════════════ AUTH SECTION ═══════════════ -->
+        <section id="auth-section">
+            <div class="auth-container">
+                <div class="auth-brand">
+                    <h1 class="auth-logo">TaskFlow</h1>
+                    <p class="auth-tagline">Manage your tasks with elegance</p>
+                </div>
+
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login" id="tab-login">Sign In</button>
+                    <button class="auth-tab" data-tab="register" id="tab-register">Sign Up</button>
+                </div>
+
+                <form id="login-form" class="auth-form" autocomplete="on">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" name="email" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="login-password" name="password" placeholder="••••••••" required autocomplete="current-password">
+                            <button type="button" class="password-toggle" data-target="login-password" aria-label="Toggle password visibility">👁️</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full" id="login-submit">
+                        <span class="btn-text">Sign In</span>
+                        <span class="btn-loader hidden">⏳</span>
+                    </button>
+                    <div class="auth-error hidden" id="login-error"></div>
+                </form>
+
+                <form id="register-form" class="auth-form hidden" autocomplete="on">
+                    <div class="form-group">
+                        <label for="register-username">Username</label>
+                        <input type="text" id="register-username" name="username" placeholder="johndoe" required minlength="3" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email Address</label>
+                        <input type="email" id="register-email" name="email" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="register-password" name="password" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                            <button type="button" class="password-toggle" data-target="register-password" aria-label="Toggle password visibility">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-confirm">Confirm Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="register-confirm" name="confirm" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                            <button type="button" class="password-toggle" data-target="register-confirm" aria-label="Toggle password visibility">👁️</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full" id="register-submit">
+                        <span class="btn-text">Create Account</span>
+                        <span class="btn-loader hidden">⏳</span>
+                    </button>
+                    <div class="auth-error hidden" id="register-error"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ═══════════════ DASHBOARD SECTION ═══════════════ -->
+        <section id="dashboard-section" class="hidden">
+            <!-- Header -->
+            <header class="dashboard-header" id="dashboard-header">
+                <div class="header-left">
+                    <h2 class="header-logo">TaskFlow</h2>
+                    <div class="connection-dot" id="connection-dot" title="Disconnected"></div>
+                </div>
+                <div class="header-center">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-input" placeholder="Search tasks..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <div class="user-avatar" id="user-avatar">U</div>
+                        <span class="user-name" id="user-name">User</span>
+                    </div>
+                    <button class="btn btn-ghost" id="logout-btn" title="Logout">
+                        <span>Logout</span>
+                    </button>
+                </div>
+                <!-- Hamburger for mobile -->
+                <button class="hamburger-btn" id="hamburger-btn" title="Menu" aria-label="Toggle navigation menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </header>
+
+            <!-- Mobile Sidebar Overlay -->
+            <div class="mobile-sidebar-overlay" id="mobile-sidebar-overlay"></div>
+
+            <!-- Mobile Sidebar -->
+            <nav class="mobile-sidebar" id="mobile-sidebar" aria-label="Mobile navigation">
+                <div class="mobile-user-section">
+                    <div class="mobile-user-avatar" id="mobile-user-avatar">U</div>
+                    <div class="mobile-user-name" id="mobile-user-name">User</div>
+                </div>
+                <div class="mobile-nav-group">
+                    <div class="mobile-nav-label">Filter by Status</div>
+                    <button class="mobile-nav-btn active" data-mobile-filter="all">📋 All Tasks</button>
+                    <button class="mobile-nav-btn" data-mobile-filter="todo">📝 To Do</button>
+                    <button class="mobile-nav-btn" data-mobile-filter="in-progress">🔄 In Progress</button>
+                    <button class="mobile-nav-btn" data-mobile-filter="done">✅ Done</button>
+                </div>
+                <div class="mobile-nav-group">
+                    <div class="mobile-nav-label">Filter by Priority</div>
+                    <button class="mobile-nav-btn" data-mobile-priority="">All Priorities</button>
+                    <button class="mobile-nav-btn" data-mobile-priority="low">🟢 Low</button>
+                    <button class="mobile-nav-btn" data-mobile-priority="medium">🔵 Medium</button>
+                    <button class="mobile-nav-btn" data-mobile-priority="high">🟠 High</button>
+                    <button class="mobile-nav-btn" data-mobile-priority="critical">🔴 Critical</button>
+                </div>
+                <button class="mobile-logout-btn" id="mobile-logout-btn">Sign Out</button>
+            </nav>
+
+            <!-- Controls -->
+            <div class="dashboard-controls" id="dashboard-controls">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all" id="filter-all">All</button>
+                    <button class="filter-btn" data-filter="todo" id="filter-todo">To Do</button>
+                    <button class="filter-btn" data-filter="in-progress" id="filter-inprogress">In Progress</button>
+                    <button class="filter-btn" data-filter="done" id="filter-done">Done</button>
+                </div>
+                <div class="controls-right">
+                    <select class="priority-filter" id="priority-filter">
+                        <option value="">All Priorities</option>
+                        <option value="low">🟢 Low</option>
+                        <option value="medium">🔵 Medium</option>
+                        <option value="high">🟠 High</option>
+                        <option value="critical">🔴 Critical</option>
+                    </select>
+                    <button class="btn btn-primary" id="new-task-btn">
+                        <span class="btn-icon">＋</span>
+                        <span>New Task</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="task-stats" id="task-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="stat-total">0</span>
+                        <span class="stat-label">Total Tasks</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="stat-completed">0</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="stat-pending">0</span>
+                        <span class="stat-label">Pending</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-card-progress">
+                        <svg class="progress-ring" width="52" height="52" viewBox="0 0 52 52">
+                            <circle class="progress-ring-bg" cx="26" cy="26" r="22"></circle>
+                            <circle class="progress-ring-fill" id="progress-ring-circle" cx="26" cy="26" r="22"
+                                stroke-dasharray="138.23" stroke-dashoffset="138.23"></circle>
+                        </svg>
+                        <span class="progress-ring-text" id="progress-ring-text">0%</span>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="stat-percent">0%</span>
+                        <span class="stat-label">Progress</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Welcome Hero (shown when zero tasks) -->
+            <div id="welcome-hero" class="welcome-hero hidden">
+                <div class="welcome-hero-icon">🚀</div>
+                <h2>Welcome to TaskFlow!</h2>
+                <p>Organize your work, track progress, and get things done. Create your first task to get started.</p>
+                <button class="btn btn-primary" id="welcome-new-task-btn">
+                    <span class="btn-icon">＋</span>
+                    <span>Create Your First Task</span>
+                </button>
+            </div>
+
+            <!-- Kanban Board -->
+            <div id="task-board" class="kanban-board">
+                <div class="kanban-column" data-status="todo">
+                    <div class="column-header">
+                        <h3 class="column-title">📝 To Do</h3>
+                        <span class="column-count" id="count-todo">0</span>
+                    </div>
+                    <div class="task-list" id="list-todo"></div>
+                </div>
+                <div class="kanban-column" data-status="in-progress">
+                    <div class="column-header">
+                        <h3 class="column-title">🔄 In Progress</h3>
+                        <span class="column-count" id="count-in-progress">0</span>
+                    </div>
+                    <div class="task-list" id="list-in-progress"></div>
+                </div>
+                <div class="kanban-column" data-status="done">
+                    <div class="column-header">
+                        <h3 class="column-title">✅ Done</h3>
+                        <span class="column-count" id="count-done">0</span>
+                    </div>
+                    <div class="task-list" id="list-done"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ═══════════════ TASK MODAL ═══════════════ -->
+    <div id="task-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">New Task</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <form id="task-form" class="modal-form">
+                <div class="form-group">
+                    <label for="task-title">Title</label>
+                    <input type="text" id="task-title" name="title" placeholder="Enter task title..." required>
+                </div>
+                <div class="form-group">
+                    <label for="task-description">Description</label>
+                    <textarea id="task-description" name="description" rows="4" placeholder="Describe your task..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-status">Status</label>
+                        <select id="task-status" name="status">
+                            <option value="todo">To Do</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="done">Done</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority" name="priority">
+                            <option value="low">🟢 Low</option>
+                            <option value="medium" selected>🔵 Medium</option>
+                            <option value="high">🟠 High</option>
+                            <option value="critical">🔴 Critical</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="task-due-date">Due Date</label>
+                    <input type="date" id="task-due-date" name="due_date">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+                    <button type="button" class="btn btn-danger hidden" id="modal-delete">Delete</button>
+                    <button type="submit" class="btn btn-primary" id="modal-save">
+                        <span class="btn-text">Save Task</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CONFIRM MODAL ═══════════════ -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-sm">
+            <div class="confirm-icon">⚠️</div>
+            <h3 class="confirm-title">Delete Task?</h3>
+            <p class="confirm-text">This action cannot be undone. The task will be permanently removed.</p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+                <button class="btn btn-danger" id="confirm-delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/websocket.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
